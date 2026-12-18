@@ -1,0 +1,2395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UNO Scorekeeper &amp; Official Rules Companion</title>
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="UNO Scorekeeper" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23dc2626'/%3E%3Crect x='5' y='5' width='54' height='54' rx='12' fill='none' stroke='%23facc15' stroke-width='4'/%3E%3Ctext x='32' y='40' font-family='Arial,sans-serif' font-size='22' font-weight='900' text-anchor='middle' fill='%23fef08a'%3EUNO%3C/text%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --uno-red: #e53935;
+      --uno-yellow: #f9a825;
+      --uno-green: #2e7d32;
+      --uno-blue: #1565c0;
+      --flip-pink: #ec407a;
+      --flip-teal: #00897b;
+      --flip-orange: #f4511e;
+      --flip-purple: #6a1b9a;
+    }
+    body {
+      font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f4f5f7;
+      color: #111827;
+    }
+    .uno-stripe {
+      background: linear-gradient(90deg, #e53935 0% 25%, #fdd835 25% 50%, #43a047 50% 75%, #1e88e5 75% 100%);
+    }
+    .uno-stripe-dark {
+      background: linear-gradient(90deg, #ec407a 0% 25%, #00897b 25% 50%, #f4511e 50% 75%, #8e24aa 75% 100%);
+    }
+    .card-chip:active {
+      transform: scale(0.95);
+    }
+    .tab-btn[aria-selected="true"] {
+      background-color: #111827;
+      color: #ffffff;
+    }
+    .tab-btn[aria-selected="false"] {
+      color: #4b5563;
+    }
+    .tab-btn[aria-selected="false"]:hover {
+      background-color: #e5e7eb;
+      color: #111827;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    details > summary {
+      list-style: none;
+    }
+    details > summary::-webkit-details-marker {
+      display: none;
+    }
+    details[open] .faq-chevron {
+      transform: rotate(180deg);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Brand Header -->
+  <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
+    <div id="top-stripe" class="h-1.5 w-full uno-stripe transition-all duration-300"></div>
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-red-600 flex items-center justify-center shadow-inner shrink-0 border-2 border-yellow-400 -rotate-6">
+          <span class="font-black text-xs tracking-tight text-yellow-300 rotate-6">UNO</span>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight truncate">UNO Scorekeeper</h1>
+          <p id="header-subtitle" class="text-xs text-slate-300 truncate">Multi-variant tracker &amp; official rules</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-new-game-header" type="button"
+          class="inline-flex items-center gap-1.5 bg-red-600 hover:bg-red-500 active:scale-95 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-lg transition shadow-sm">
+          <span>+ New Game</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Primary Tab Navigation -->
+    <div class="bg-white border-b border-slate-200">
+      <nav class="max-w-5xl mx-auto px-3 sm:px-4 flex items-center gap-1.5 py-2 overflow-x-auto no-scrollbar" role="tablist" aria-label="Main navigation">
+        <button type="button" role="tab" data-tab="scoreboard" aria-selected="false"
+          class="tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition">
+          Scoreboard
+        </button>
+        <button type="button" role="tab" data-tab="round" aria-selected="false"
+          class="tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition">
+          + Add Round
+        </button>
+        <button type="button" role="tab" data-tab="rules" aria-selected="false"
+          class="tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition">
+          Rules &amp; FAQ
+        </button>
+        <button type="button" role="tab" data-tab="games" aria-selected="true"
+          class="tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition">
+          Games
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 space-y-5">
+
+    <!-- Toast Notification Container -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-xl border border-slate-700 transition-all"></div>
+
+    <!-- TAB: GAMES HUB -->
+    <section id="view-games" class="space-y-6">
+      <!-- Quick Start Variants -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">Start a New Game</h2>
+            <p class="text-sm text-slate-500">Pick an official variant or build your own custom ruleset.</p>
+          </div>
+          <button id="btn-open-custom-variant" type="button"
+            class="self-start sm:self-auto text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 transition">
+            + Create Custom Variant
+          </button>
+        </div>
+
+        <div id="variant-quickstart-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Saved Games List -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">Saved Games</h2>
+            <p class="text-sm text-slate-500">Switch between ongoing or completed games anytime.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-export-data" type="button"
+              class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 transition">
+              Export JSON
+            </button>
+            <button id="btn-import-data" type="button"
+              class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 transition">
+              Import JSON
+            </button>
+            <input id="import-file-input" type="file" accept=".json,application/json" class="hidden" />
+          </div>
+        </div>
+
+        <div id="saved-games-list" class="space-y-3">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: SCOREBOARD -->
+    <section id="view-scoreboard" class="hidden space-y-5">
+      <div id="scoreboard-empty" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-8 text-center">
+        <p class="text-3xl mb-2">🎴</p>
+        <h2 class="text-lg font-bold text-slate-900">No active game selected</h2>
+        <p class="text-sm text-slate-500 mt-1 mb-4">Start a new game from any UNO variant to track scores and charts.</p>
+        <button id="btn-empty-start-game" type="button" class="bg-red-600 hover:bg-red-500 text-white text-sm font-bold px-4 py-2 rounded-lg transition">
+          Start a Game
+        </button>
+      </div>
+
+      <div id="scoreboard-content" class="space-y-5">
+        <!-- Winner / Status Banner -->
+        <div id="game-status-banner" class="rounded-2xl p-4 sm:p-5 border shadow-sm transition-all"></div>
+
+        <!-- Standings Grid -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900">Standings</h2>
+              <p id="standings-subtitle" class="text-xs sm:text-sm text-slate-500"></p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btn-goto-add-round" type="button"
+                class="bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-lg transition">
+                + Add Round
+              </button>
+              <button id="btn-scoreboard-rematch" type="button"
+                class="border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold px-3 py-2 rounded-lg transition">
+                Rematch
+              </button>
+            </div>
+          </div>
+
+          <div id="standings-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+
+        <!-- Score Progression Chart -->
+        <div id="chart-card" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h2 class="text-lg font-extrabold text-slate-900">Score Progression</h2>
+            <span id="chart-note" class="text-xs text-slate-500"></span>
+          </div>
+          <div class="relative h-64 w-full">
+            <canvas id="score-chart"></canvas>
+          </div>
+        </div>
+
+        <!-- Round History Table -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h2 class="text-lg font-extrabold text-slate-900">Round History</h2>
+            <div class="flex items-center gap-2">
+              <button id="btn-undo-round" type="button"
+                class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 transition disabled:opacity-40">
+                Undo Last Round
+              </button>
+            </div>
+          </div>
+          <div id="round-history-container" class="overflow-x-auto"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: ADD ROUND -->
+    <section id="view-round" class="hidden space-y-5">
+      <div id="round-empty" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-8 text-center">
+        <p class="text-3xl mb-2">📝</p>
+        <h2 class="text-lg font-bold text-slate-900">Create a game first</h2>
+        <p class="text-sm text-slate-500 mt-1 mb-4">Select or start a game before logging a round.</p>
+        <button id="btn-round-empty-start" type="button" class="bg-red-600 hover:bg-red-500 text-white text-sm font-bold px-4 py-2 rounded-lg transition">
+          Start a Game
+        </button>
+      </div>
+
+      <div id="round-form-wrapper" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 id="round-form-title" class="text-lg font-extrabold text-slate-900">Log Round 1</h2>
+              <span id="round-variant-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full"></span>
+            </div>
+            <p id="round-form-desc" class="text-sm text-slate-500 mt-0.5"></p>
+          </div>
+          <button id="btn-view-active-rules" type="button"
+            class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 transition">
+            Scoring Rules
+          </button>
+        </div>
+
+        <!-- Flip Side Selector (shown only for UNO Flip) -->
+        <div id="flip-side-panel" class="hidden rounded-xl border border-slate-200 p-3.5 bg-slate-50">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wide text-slate-500">Ending Side (UNO Flip! Official Rule)</p>
+              <p class="text-sm font-medium text-slate-800">Which side was active when the final card was played?</p>
+            </div>
+            <div class="inline-flex rounded-lg bg-slate-200 p-1 shrink-0">
+              <button type="button" id="btn-flip-light"
+                class="px-3 py-1.5 rounded-md text-xs font-bold transition">
+                Light Side
+              </button>
+              <button type="button" id="btn-flip-dark"
+                class="px-3 py-1.5 rounded-md text-xs font-bold transition">
+                Dark Side
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Winner-Takes-All Input Mode (Classic, Flip, No Mercy, All Wild, Custom winner) -->
+        <div id="winner-entry-panel" class="hidden space-y-5">
+          <div>
+            <label class="block text-sm font-bold text-slate-800 mb-2">Who won this round?</label>
+            <div id="round-winner-buttons" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2"></div>
+          </div>
+
+          <!-- No Mercy Knockouts -->
+          <div id="nomercy-knockout-panel" class="hidden rounded-xl border border-rose-200 bg-rose-50/70 p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <p class="text-sm font-bold text-rose-900">Mercy Knockouts (+250 pts each)</p>
+                <p class="text-xs text-rose-700">Check any players knocked out at 25+ cards this round. Ignore cards left in their hands.</p>
+              </div>
+              <span id="knockout-bonus-badge" class="text-xs font-extrabold bg-rose-600 text-white px-2.5 py-1 rounded-full shrink-0">+0 pts</span>
+            </div>
+            <div id="nomercy-knockout-checks" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- Points Entry + Card Calculator -->
+          <div id="winner-points-section" class="space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-end gap-3">
+              <div class="flex-1">
+                <label for="winner-points-input" class="block text-sm font-bold text-slate-800 mb-1">
+                  Hand Points from Opponents
+                </label>
+                <input id="winner-points-input" type="number" min="0" step="1" placeholder="0"
+                  class="w-full text-2xl font-extrabold px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900" />
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" id="btn-calc-undo"
+                  class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition">
+                  Undo Card
+                </button>
+                <button type="button" id="btn-calc-clear"
+                  class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition">
+                  Clear
+                </button>
+              </div>
+            </div>
+
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wide text-slate-500">Quick Card Point Calculator</span>
+                <span id="calc-tally-label" class="text-xs font-semibold text-slate-600">Tap cards to sum</span>
+              </div>
+              <div id="calc-chips-grid" class="flex flex-wrap gap-2"></div>
+              <div id="calc-history-chips" class="flex flex-wrap gap-1.5 min-h-[24px]"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Everyone-Scores Input Mode (UNO Golf, Custom low-score / everyone-scores) -->
+        <div id="everyone-entry-panel" class="hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-sm font-bold text-slate-800">Enter each player's score for this round:</p>
+            <button type="button" id="btn-clear-all-scores"
+              class="text-xs font-semibold text-slate-600 hover:text-slate-900 underline">
+              Reset inputs
+            </button>
+          </div>
+          <div id="everyone-inputs-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          <p class="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-lg p-2.5">
+            Tip: Tap <strong>Calc</strong> on any player card to add up 0–6 grid cards plus any action card corner points. Remember matching vertical columns (same color or same number) clear to 0!
+          </p>
+        </div>
+
+        <!-- Optional Round Note -->
+        <div>
+          <label for="round-note-input" class="block text-xs font-bold uppercase tracking-wide text-slate-500 mb-1">
+            Round Note (Optional)
+          </label>
+          <input id="round-note-input" type="text" maxlength="80" placeholder="e.g., Double Draw 2 finish, Wild Draw Color swing..."
+            class="w-full text-sm px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900" />
+        </div>
+
+        <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" id="btn-cancel-round"
+            class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition">
+            Cancel
+          </button>
+          <button type="button" id="btn-save-round"
+            class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 active:scale-95 text-white text-sm font-extrabold shadow-sm transition">
+            Save Round
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: OFFICIAL RULES & FAQ -->
+    <section id="view-rules" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">Official Rules &amp; FAQ</h2>
+            <p class="text-sm text-slate-500">Checked against Mattel's official instruction sheets.</p>
+          </div>
+          <div class="relative w-full sm:w-72">
+            <input id="rules-search-input" type="search" placeholder="Search rules or ask a question..."
+              class="w-full text-sm pl-3.5 pr-8 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900" />
+          </div>
+        </div>
+
+        <!-- Variant Filter Pills -->
+        <div id="rules-variant-pills" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Variant Quick Reference Card -->
+      <div id="rules-summary-card" class="space-y-4"></div>
+
+      <!-- Searchable FAQ Accordion -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-extrabold text-slate-900">Rules Q&amp;A</h3>
+          <span id="faq-count-label" class="text-xs font-semibold text-slate-500"></span>
+        </div>
+        <div id="faq-list" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: NEW GAME -->
+  <div id="modal-new-game" class="fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-extrabold text-slate-900">New UNO Game</h2>
+        <button type="button" data-close-modal="modal-new-game" class="text-slate-400 hover:text-slate-700 text-2xl leading-none px-1">&times;</button>
+      </div>
+
+      <div class="space-y-3.5">
+        <div>
+          <label for="ng-variant" class="block text-xs font-bold uppercase tracking-wide text-slate-500 mb-1">Game Variant</label>
+          <select id="ng-variant" class="w-full text-sm font-semibold px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-slate-900"></select>
+        </div>
+
+        <div>
+          <label for="ng-name" class="block text-xs font-bold uppercase tracking-wide text-slate-500 mb-1">Game Name</label>
+          <input id="ng-name" type="text" maxlength="50" placeholder="e.g., Friday Night UNO Golf"
+            class="w-full text-sm px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="ng-end-mode" class="block text-xs font-bold uppercase tracking-wide text-slate-500 mb-1">Game Length</label>
+            <select id="ng-end-mode" class="w-full text-sm px-3 py-2.5 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-slate-900">
+              <option value="target">Target Score</option>
+              <option value="rounds">Fixed Rounds</option>
+              <option value="endless">Endless / Casual</option>
+            </select>
+          </div>
+          <div id="ng-end-value-wrap">
+            <label id="ng-end-value-label" for="ng-end-value" class="block text-xs font-bold uppercase tracking-wide text-slate-500 mb-1">Target</label>
+            <input id="ng-end-value" type="number" min="1" step="1"
+              class="w-full text-sm font-bold px-3 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900" />
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-bold uppercase tracking-wide text-slate-500">Players (2–10)</label>
+            <button type="button" id="btn-ng-add-player" class="text-xs font-bold text-red-600 hover:text-red-500">+ Add Player</button>
+          </div>
+          <div id="ng-players-list" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+        <button type="button" data-close-modal="modal-new-game"
+          class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition">Cancel</button>
+        <button type="button" id="btn-ng-create"
+          class="px-5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-extrabold shadow-sm transition">Start Game</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CUSTOM VARIANT -->
+  <div id="modal-custom-variant" class="fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-extrabold text-slate-900">Create Custom Variant</h2>
+        <button type="button" data-close-modal="modal-custom-variant" class="text-slate-400 hover:text-slate-700 text-2xl leading-none px-1">&times;</button>
+      </div>
+
+      <div class="space-y-3.5">
+        <div>
+          <label for="cv-name" class="block text-xs font-bold uppercase tracking-wide text-slate-500 mb-1">Variant Name</label>
+          <input id="cv-name" type="text" maxlength="40" placeholder="e.g., UNO Attack, House Rules, DOS"
+            class="w-full text-sm px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="cv-goal" class="block text-xs font-bold uppercase tracking-wide text-slate-500 mb-1">Win Condition</label>
+            <select id="cv-goal" class="w-full text-sm px-3 py-2.5 rounded-xl border border-slate-300 bg-white">
+              <option value="highest">Highest Score Wins</option>
+              <option value="lowest">Lowest Score Wins</option>
+            </select>
+          </div>
+          <div>
+            <label for="cv-scoring-mode" class="block text-xs font-bold uppercase tracking-wide text-slate-500 mb-1">How Points Are Entered</label>
+            <select id="cv-scoring-mode" class="w-full text-sm px-3 py-2.5 rounded-xl border border-slate-300 bg-white">
+              <option value="winner">Winner Takes Points</option>
+              <option value="everyone">Everyone Scores Own Hand</option>
+              <option value="wins">1 Point Per Round Win</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="cv-end-mode" class="block text-xs font-bold uppercase tracking-wide text-slate-500 mb-1">Game Ends At</label>
+            <select id="cv-end-mode" class="w-full text-sm px-3 py-2.5 rounded-xl border border-slate-300 bg-white">
+              <option value="target">Target Score</option>
+              <option value="rounds">Fixed Rounds</option>
+              <option value="endless">Endless</option>
+            </select>
+          </div>
+          <div>
+            <label for="cv-end-value" class="block text-xs font-bold uppercase tracking-wide text-slate-500 mb-1">Target / Rounds</label>
+            <input id="cv-end-value" type="number" min="1" value="500"
+              class="w-full text-sm font-bold px-3 py-2.5 rounded-xl border border-slate-300" />
+          </div>
+        </div>
+
+        <div>
+          <label for="cv-chips" class="block text-xs font-bold uppercase tracking-wide text-slate-500 mb-1">
+            Card Calculator Buttons (Label:Points, comma-separated)
+          </label>
+          <input id="cv-chips" type="text" value="Action:20, Wild:50, +1:1, +5:5, +10:10"
+            class="w-full text-sm px-3.5 py-2.5 rounded-xl border border-slate-300" />
+          <p class="text-[11px] text-slate-500 mt-1">Example: <code>Skip:20, Wild:50, Hit 2:20</code></p>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+        <button type="button" data-close-modal="modal-custom-variant"
+          class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition">Cancel</button>
+        <button type="button" id="btn-cv-save"
+          class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold transition">Save Variant</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: MINI PLAYER CALCULATOR (for UNO Golf / Everyone Scores) -->
+  <div id="modal-player-calc" class="fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 id="pc-player-name" class="text-base font-extrabold text-slate-900">Player Score Calculator</h3>
+          <p class="text-xs text-slate-500">Tap cards left in grid/hand to total them.</p>
+        </div>
+        <button type="button" data-close-modal="modal-player-calc" class="text-slate-400 hover:text-slate-700 text-2xl leading-none px-1">&times;</button>
+      </div>
+
+      <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-4 py-3">
+        <span class="text-xs font-bold uppercase tracking-wide text-slate-500">Total</span>
+        <span id="pc-total" class="text-3xl font-black text-slate-900">0</span>
+      </div>
+
+      <div id="pc-chips-grid" class="flex flex-wrap gap-2"></div>
+
+      <!-- Custom action card corner point entry -->
+      <div class="flex items-center gap-2">
+        <input id="pc-custom-pts" type="number" min="0" step="1" placeholder="Action corner pts..."
+          class="flex-1 text-sm px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900" />
+        <button type="button" id="btn-pc-add-custom"
+          class="px-3 py-2 rounded-lg bg-slate-800 text-white text-xs font-bold hover:bg-slate-700">
+          + Add
+        </button>
+      </div>
+
+      <div id="pc-history" class="flex flex-wrap gap-1.5 min-h-[24px]"></div>
+
+      <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+        <div class="flex gap-2">
+          <button type="button" id="btn-pc-undo" class="px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">Undo</button>
+          <button type="button" id="btn-pc-clear" class="px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">Clear</button>
+        </div>
+        <button type="button" id="btn-pc-apply" class="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white text-sm font-bold">
+          Apply Score
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRM ACTION (in-page replacement for confirm()) -->
+  <div id="modal-confirm" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-sm w-full p-5 space-y-4">
+      <h3 id="confirm-title" class="text-base font-extrabold text-slate-900">Confirm</h3>
+      <p id="confirm-message" class="text-sm text-slate-600"></p>
+      <div class="flex justify-end gap-2">
+        <button type="button" id="btn-confirm-cancel" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+        <button type="button" id="btn-confirm-ok" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-bold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="max-w-5xl w-full mx-auto px-4 py-4 text-center text-xs text-slate-400">
+    Games &amp; custom variants save locally in this browser. Official rules reference Mattel's published UNO instruction sheets.
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // BUILT-IN OFFICIAL VARIANTS (Grounded in Mattel rules)
+      // ============================================================
+      const BUILTIN_VARIANTS = {
+        classic: {
+          id: 'classic',
+          name: 'Classic UNO',
+          shortName: 'Classic',
+          badgeClass: 'bg-red-100 text-red-700',
+          cardBorder: 'border-red-200',
+          accentHex: '#e53935',
+          goal: 'highest',
+          scoringMode: 'winner',
+          endMode: 'target',
+          endValue: 500,
+          playersRange: '2–10 players',
+          deckInfo: '108 cards (112 in newer boxes), 7 dealt',
+          description: 'First to 500 points wins. Round winner scores points for cards left in opponents\' hands.',
+          summaryPoints: [
+            { card: 'Number cards (0–9)', value: 'Face value (0–9 pts)' },
+            { card: 'Skip, Reverse, Draw Two', value: '20 pts' },
+            { card: 'Wild, Wild Draw Four', value: '50 pts' },
+            { card: 'Wild Swap / Shuffle / Customizable', value: '50 pts (40 in older rules)' }
+          ],
+          actionCards: [
+            { name: 'Skip', desc: 'Next player loses their turn.' },
+            { name: 'Reverse', desc: 'Flips turn direction (acts as Skip in 2-player games).' },
+            { name: 'Draw Two (+2)', desc: 'Next player draws 2 cards and loses their turn.' },
+            { name: 'Wild', desc: 'Pick the next color to match (playable anytime).' },
+            { name: 'Wild Draw Four (+4)', desc: 'Pick next color; next player draws 4 and loses turn. Legal only if you have no cards matching the current color (challengeable).' }
+          ],
+          calcChips: [
+            { label: '0', value: 0, color: 'bg-slate-100 text-slate-700 border-slate-300' },
+            { label: '1', value: 1, color: 'bg-blue-50 text-blue-800 border-blue-200' },
+            { label: '2', value: 2, color: 'bg-blue-50 text-blue-800 border-blue-200' },
+            { label: '3', value: 3, color: 'bg-blue-50 text-blue-800 border-blue-200' },
+            { label: '4', value: 4, color: 'bg-green-50 text-green-800 border-green-200' },
+            { label: '5', value: 5, color: 'bg-green-50 text-green-800 border-green-200' },
+            { label: '6', value: 6, color: 'bg-green-50 text-green-800 border-green-200' },
+            { label: '7', value: 7, color: 'bg-amber-50 text-amber-800 border-amber-200' },
+            { label: '8', value: 8, color: 'bg-amber-50 text-amber-800 border-amber-200' },
+            { label: '9', value: 9, color: 'bg-amber-50 text-amber-800 border-amber-200' },
+            { label: 'Action', value: 20, color: 'bg-red-100 text-red-800 border-red-300' },
+            { label: 'Wild', value: 50, color: 'bg-slate-900 text-white border-slate-900' },
+            { label: 'Wild +4', value: 50, color: 'bg-slate-900 text-yellow-300 border-slate-900' }
+          ],
+          setupNotes: 'Deal 7 cards each. Match top discard by color, number, or symbol. Call "UNO!" with 1 card left (2-card penalty if caught before next turn).'
+        },
+
+        golf: {
+          id: 'golf',
+          name: 'UNO Golf',
+          shortName: 'Golf',
+          badgeClass: 'bg-emerald-100 text-emerald-800',
+          cardBorder: 'border-emerald-200',
+          accentHex: '#2e7d32',
+          goal: 'lowest',
+          scoringMode: 'everyone',
+          endMode: 'rounds',
+          endValue: 9,
+          playersRange: '2–8 players',
+          deckInfo: '112 cards (0–6 only, no Wilds), 6 dealt in 2×3 grid',
+          description: 'Fewest total points after 9 rounds wins! Same as UNO Zero (Mattel JGM11 / JHH48).',
+          summaryPoints: [
+            { card: 'Number cards (0–6)', value: 'Face value (0–6 pts)' },
+            { card: 'Matching vertical column', value: 'Cleared from grid (0 pts)' },
+            { card: 'Action cards (Reverse, Skip, Draw 2, Double Draw 2)', value: 'Points printed in the card corner' }
+          ],
+          actionCards: [
+            { name: 'Reverse', desc: 'Reverses direction of play when on top of discard pile.' },
+            { name: 'Skip', desc: 'Next player loses their turn.' },
+            { name: 'Draw 2', desc: 'Next player draws 2 cards face down to add a new column to their grid, then loses their turn.' },
+            { name: 'Double Draw 2', desc: 'Pick 2 players to draw 2 cards each (new column), OR 1 player to draw 4 cards (2 columns). No turn is skipped.' }
+          ],
+          calcChips: [
+            { label: '0', value: 0, color: 'bg-emerald-100 text-emerald-900 border-emerald-300' },
+            { label: '1', value: 1, color: 'bg-blue-50 text-blue-800 border-blue-200' },
+            { label: '2', value: 2, color: 'bg-blue-50 text-blue-800 border-blue-200' },
+            { label: '3', value: 3, color: 'bg-amber-50 text-amber-800 border-amber-200' },
+            { label: '4', value: 4, color: 'bg-amber-50 text-amber-800 border-amber-200' },
+            { label: '5', value: 5, color: 'bg-orange-100 text-orange-900 border-orange-300' },
+            { label: '6', value: 6, color: 'bg-red-100 text-red-900 border-red-300' },
+            { label: 'Corner 10', value: 10, color: 'bg-slate-800 text-white border-slate-800' },
+            { label: 'Corner 20', value: 20, color: 'bg-slate-800 text-white border-slate-800' }
+          ],
+          setupNotes: 'Arrange 6 cards face down in a 2×3 grid; flip 1 face up. Flip discard until a number shows. Clear any vertical column with 2 face-up cards of the same color OR same number. Round ends when one player\'s cards are all face up—everyone else flips remaining cards, clears any new matches, and totals points. Previous round winner goes first next round.'
+        },
+
+        flip: {
+          id: 'flip',
+          name: 'UNO Flip!',
+          shortName: 'Flip!',
+          badgeClass: 'bg-purple-100 text-purple-800',
+          cardBorder: 'border-purple-200',
+          accentHex: '#6a1b9a',
+          goal: 'highest',
+          scoringMode: 'winner',
+          endMode: 'target',
+          endValue: 500,
+          playersRange: '2–10 players',
+          deckInfo: '112 double-sided cards (Light & Dark), 7 dealt',
+          description: 'Double-sided deck! Score points based on whichever side (Light or Dark) ends the round.',
+          summaryPoints: [
+            { card: 'Number cards (1–9)', value: 'Face value (both sides)' },
+            { card: 'Draw One (Light Side)', value: '10 pts' },
+            { card: 'Draw Five, Reverse, Skip, Flip', value: '20 pts' },
+            { card: 'Skip Everyone (Dark Side)', value: '30 pts' },
+            { card: 'Wild (both sides)', value: '40 pts' },
+            { card: 'Wild Draw Two (Light Side)', value: '50 pts' },
+            { card: 'Wild Draw Color (Dark Side)', value: '60 pts' }
+          ],
+          actionCards: [
+            { name: 'Flip', desc: 'Turns the draw pile, discard pile, and every player\'s hand to the opposite side (Light ↔ Dark).' },
+            { name: 'Draw One (Light)', desc: 'Next player draws 1 card and loses their turn.' },
+            { name: 'Draw Five (Dark)', desc: 'Next player draws 5 cards and loses their turn.' },
+            { name: 'Skip Everyone (Dark)', desc: 'Skips all other players—you immediately take another turn.' },
+            { name: 'Wild Draw Color (Dark)', desc: 'Name a color; next player draws until they get that color, then loses their turn.' }
+          ],
+          calcChipsLight: [
+            { label: '1', value: 1, color: 'bg-blue-50 text-blue-800 border-blue-200' },
+            { label: '2', value: 2, color: 'bg-blue-50 text-blue-800 border-blue-200' },
+            { label: '3', value: 3, color: 'bg-blue-50 text-blue-800 border-blue-200' },
+            { label: '4', value: 4, color: 'bg-green-50 text-green-800 border-green-200' },
+            { label: '5', value: 5, color: 'bg-green-50 text-green-800 border-green-200' },
+            { label: '6', value: 6, color: 'bg-green-50 text-green-800 border-green-200' },
+            { label: '7', value: 7, color: 'bg-amber-50 text-amber-800 border-amber-200' },
+            { label: '8', value: 8, color: 'bg-amber-50 text-amber-800 border-amber-200' },
+            { label: '9', value: 9, color: 'bg-amber-50 text-amber-800 border-amber-200' },
+            { label: 'Draw 1', value: 10, color: 'bg-yellow-100 text-yellow-900 border-yellow-300' },
+            { label: 'Skip/Rev/Flip', value: 20, color: 'bg-red-100 text-red-800 border-red-300' },
+            { label: 'Wild', value: 40, color: 'bg-slate-800 text-white border-slate-800' },
+            { label: 'Wild +2', value: 50, color: 'bg-slate-900 text-yellow-300 border-slate-900' }
+          ],
+          calcChipsDark: [
+            { label: '1', value: 1, color: 'bg-teal-50 text-teal-900 border-teal-200' },
+            { label: '2', value: 2, color: 'bg-teal-50 text-teal-900 border-teal-200' },
+            { label: '3', value: 3, color: 'bg-teal-50 text-teal-900 border-teal-200' },
+            { label: '4', value: 4, color: 'bg-pink-50 text-pink-900 border-pink-200' },
+            { label: '5', value: 5, color: 'bg-pink-50 text-pink-900 border-pink-200' },
+            { label: '6', value: 6, color: 'bg-pink-50 text-pink-900 border-pink-200' },
+            { label: '7', value: 7, color: 'bg-orange-50 text-orange-900 border-orange-200' },
+            { label: '8', value: 8, color: 'bg-orange-50 text-orange-900 border-orange-200' },
+            { label: '9', value: 9, color: 'bg-orange-50 text-orange-900 border-orange-200' },
+            { label: 'Draw 5/Rev/Flip', value: 20, color: 'bg-purple-100 text-purple-900 border-purple-300' },
+            { label: 'Skip All', value: 30, color: 'bg-pink-600 text-white border-pink-700' },
+            { label: 'Wild', value: 40, color: 'bg-slate-900 text-white border-slate-900' },
+            { label: 'Wild Color', value: 60, color: 'bg-gradient-to-r from-pink-600 to-purple-700 text-white border-purple-800' }
+          ],
+          setupNotes: 'Always start on the Light Side (red, blue, green, yellow). Dark Side colors are pink, teal, orange, and purple. Score strictly from the side active after the final card is laid down.'
+        },
+
+        nomercy: {
+          id: 'nomercy',
+          name: "Show 'Em No Mercy",
+          shortName: 'No Mercy',
+          badgeClass: 'bg-rose-100 text-rose-800',
+          cardBorder: 'border-rose-200',
+          accentHex: '#be123c',
+          goal: 'highest',
+          scoringMode: 'winner',
+          endMode: 'target',
+          endValue: 1000,
+          playersRange: '2–6 players',
+          deckInfo: '168 cards, 7 dealt',
+          description: 'First to 1,000 points wins. Stacking, 0\'s Pass, 7\'s Swap, and +250 Mercy Knockout bonuses!',
+          summaryPoints: [
+            { card: 'Number cards (0–9)', value: 'Face value' },
+            { card: 'Any Color Action Card', value: '20 pts' },
+            { card: 'Any Wild Card (+6, +10, Roulette, Reverse +4)', value: '50 pts' },
+            { card: 'Mercy Knockout Bonus (25+ cards)', value: '250 pts per player (ignore their hand)' }
+          ],
+          actionCards: [
+            { name: 'Stacking Rule', desc: 'Respond to any Draw card (+2, +4, +6, +10) with a Draw card of equal or higher value to pass the combined penalty forward.' },
+            { name: 'Mercy Rule (25+ cards)', desc: 'Any player holding 25 or more cards is immediately knocked out of the round. Their hand is not scored; winner gets +250 pts per knockout.' },
+            { name: "0's Pass", desc: 'Playing any 0 makes all players pass their hand to the next player in turn order.' },
+            { name: "7's Swap", desc: 'Playing any 7 requires swapping your hand with another player of your choice.' },
+            { name: 'Wild Color Roulette', desc: 'Next player names a color and draws until revealing that color (Wilds do not count), then loses their turn.' }
+          ],
+          calcChips: [
+            { label: '0', value: 0, color: 'bg-slate-100 text-slate-700 border-slate-300' },
+            { label: '1', value: 1, color: 'bg-blue-50 text-blue-800 border-blue-200' },
+            { label: '2', value: 2, color: 'bg-blue-50 text-blue-800 border-blue-200' },
+            { label: '3', value: 3, color: 'bg-blue-50 text-blue-800 border-blue-200' },
+            { label: '4', value: 4, color: 'bg-green-50 text-green-800 border-green-200' },
+            { label: '5', value: 5, color: 'bg-green-50 text-green-800 border-green-200' },
+            { label: '6', value: 6, color: 'bg-green-50 text-green-800 border-green-200' },
+            { label: '7', value: 7, color: 'bg-amber-50 text-amber-800 border-amber-200' },
+            { label: '8', value: 8, color: 'bg-amber-50 text-amber-800 border-amber-200' },
+            { label: '9', value: 9, color: 'bg-amber-50 text-amber-800 border-amber-200' },
+            { label: 'Color Action', value: 20, color: 'bg-rose-100 text-rose-800 border-rose-300' },
+            { label: 'Wild', value: 50, color: 'bg-slate-900 text-white border-slate-900' }
+          ],
+          setupNotes: 'Deal 7 cards each. Win either by emptying your hand OR being the last player standing after Mercy knockouts. First to 1,000 points wins.'
+        },
+
+        allwild: {
+          id: 'allwild',
+          name: 'UNO All Wild',
+          shortName: 'All Wild',
+          badgeClass: 'bg-slate-200 text-slate-900',
+          cardBorder: 'border-slate-300',
+          accentHex: '#111827',
+          goal: 'highest',
+          scoringMode: 'winner',
+          endMode: 'target',
+          endValue: 500,
+          playersRange: '2–10 players',
+          deckInfo: '112 Wild cards (no numbers or colors), 7 dealt',
+          description: 'Every card is wild—just play any card! Optional scoring to 500 points.',
+          summaryPoints: [
+            { card: 'Standard Wild (no action)', value: '20 pts' },
+            { card: 'Any Wild Action Card', value: '50 pts' }
+          ],
+          actionCards: [
+            { name: 'Wild Skip Two', desc: 'Next two players lose their turns.' },
+            { name: 'Wild Targeted Draw Two', desc: 'Pick any player to draw 2 cards (they do NOT lose their turn).' },
+            { name: 'Wild Forced Swap', desc: 'Must swap your entire hand with another player of your choice.' },
+            { name: 'Wild Draw Four', desc: 'Next player draws 4 and loses their turn. Cannot be challenged!' }
+          ],
+          calcChips: [
+            { label: 'Standard Wild', value: 20, color: 'bg-slate-100 text-slate-900 border-slate-400' },
+            { label: 'Wild Action', value: 50, color: 'bg-slate-900 text-yellow-300 border-slate-900' }
+          ],
+          setupNotes: 'If the first flipped discard is a Wild Action card, ignore it. No color or number matching exists—you can always play a card on your turn.'
+        }
+      };
+
+      // ============================================================
+      // OFFICIAL RULES FAQ DATABASE (Grounded in Step 1 tool outputs)
+      // ============================================================
+      const OFFICIAL_FAQS = [
+        {
+          variant: 'classic',
+          q: 'Can you stack Draw Two (+2) or Wild Draw Four (+4) cards in Classic UNO?',
+          a: 'Official rule: No. Stacking Draw cards is a popular house rule, not an official Classic UNO rule. (Note: Stacking IS an official rule in UNO Show \'Em No Mercy!)',
+          tag: 'Official vs House'
+        },
+        {
+          variant: 'classic',
+          q: 'Can you finish a round on a Draw Two or Wild Draw Four?',
+          a: 'Yes. If your final card is a Draw Two or Wild Draw Four, the next player must still draw those 2 or 4 cards before you tally the points for the round.',
+          tag: 'Scoring'
+        },
+        {
+          variant: 'classic',
+          q: 'How does the Wild Draw Four challenge work?',
+          a: 'Only the next player in turn order can challenge. You must show them your hand: if you had a card matching the previous color (guilty), YOU draw 4 instead. If innocent, the challenger draws 4 PLUS 2 penalty cards (6 total).',
+          tag: 'Penalties'
+        },
+        {
+          variant: 'classic',
+          q: 'What if I forget to call "UNO!" when down to 1 card?',
+          a: 'If another player catches you and calls "UNO!" before you do (and before the next player begins their turn), you must draw 2 penalty cards.',
+          tag: 'Penalties'
+        },
+        {
+          variant: 'classic',
+          q: 'How does Reverse work in a 2-player game?',
+          a: 'In a 2-player game, Reverse acts like a Skip—you immediately get to take another turn.',
+          tag: 'Gameplay'
+        },
+        {
+          variant: 'golf',
+          q: 'Is UNO Golf the same game as UNO Zero?',
+          a: 'Yes. Mattel sells the exact same game as UNO Golf (JGM11) in North America and UNO Zero (JHH48) in the UK and Europe. The rules and 112-card deck (numbers 0–6, no Wilds) are identical.',
+          tag: 'Overview'
+        },
+        {
+          variant: 'golf',
+          q: 'How do you clear columns in UNO Golf?',
+          a: 'At any point—including right after everyone flips their cards at the end of a round—if you have 2 face-up cards in the same vertical column with either the same color OR the same number, discard both to the discard pile. Cleared cards score 0 points.',
+          tag: 'Scoring'
+        },
+        {
+          variant: 'golf',
+          q: 'When do you have to call "UNO!" in UNO Golf?',
+          a: 'Call "UNO!" when you have only 1 face-down card left in your grid. If someone catches you before you call it (and before the next turn starts), you must draw 2 cards and add them face down to your grid.',
+          tag: 'Penalties'
+        },
+        {
+          variant: 'golf',
+          q: 'How are Action cards scored in UNO Golf?',
+          a: 'Number cards 0–6 are worth their face value. Action cards (Reverse, Skip, Draw 2, Double Draw 2) are worth the points printed in their corner. An action card sitting in your grid does nothing until discarded.',
+          tag: 'Scoring'
+        },
+        {
+          variant: 'golf',
+          q: 'How many rounds are in UNO Golf and who starts the next round?',
+          a: 'A full game is 9 rounds. Lowest total score after Round 9 wins. The player with the lowest score in a round wins that hand and goes first in the next round.',
+          tag: 'Gameplay'
+        },
+        {
+          variant: 'golf',
+          q: 'What does Double Draw 2 do in UNO Golf?',
+          a: 'You may either choose 2 players to each draw 2 face-down cards (adding a new column each), OR choose 1 player to draw 4 face-down cards (two new columns). Nobody loses a turn.',
+          tag: 'Action Cards'
+        },
+        {
+          variant: 'golf',
+          q: 'Can you play UNO Golf with a regular 108-card UNO deck?',
+          a: 'Not under official rules. UNO Golf uses 112 cards with numbers only from 0 to 6, Double Draw 2 cards, and no Wild cards.',
+          tag: 'Deck'
+        },
+        {
+          variant: 'flip',
+          q: 'Which side do you score when a round ends in UNO Flip!?',
+          a: 'Always score points based on the side (Light or Dark) that is in play AFTER the last card is laid down. If someone finishes on a Flip card, flip everyone\'s hands first and score the new side.',
+          tag: 'Scoring'
+        },
+        {
+          variant: 'flip',
+          q: 'What are the exact point values for Light Side vs Dark Side in UNO Flip!?',
+          a: 'Numbers 1–9 are face value on both sides. Draw One (Light) = 10 pts; Draw Five, Reverse, Skip, and Flip = 20 pts; Skip Everyone (Dark) = 30 pts; Wild = 40 pts; Wild Draw Two (Light) = 50 pts; Wild Draw Color (Dark) = 60 pts.',
+          tag: 'Scoring'
+        },
+        {
+          variant: 'flip',
+          q: 'How many cards do you draw on a Wild Draw Color?',
+          a: 'There is no fixed limit—the next player must keep drawing from the draw pile until they draw a card matching the chosen Dark Side color (pink, teal, orange, or purple), then they lose their turn.',
+          tag: 'Action Cards'
+        },
+        {
+          variant: 'flip',
+          q: 'What does Skip Everyone do on the Dark Side?',
+          a: 'It skips every other player around the table, so the person who played it immediately gets another turn.',
+          tag: 'Action Cards'
+        },
+        {
+          variant: 'nomercy',
+          q: 'How does stacking work in UNO Show \'Em No Mercy?',
+          a: 'When hit with a Draw card (+2, +4, +6, +10), you can stack another Draw card of EQUAL OR HIGHER value on top. The penalty keeps growing until someone can\'t play a high-enough Draw card—that player draws the entire combined stack.',
+          tag: 'Stacking'
+        },
+        {
+          variant: 'nomercy',
+          q: 'How is the Mercy Rule knockout scored?',
+          a: 'If a player reaches 25 or more cards in their hand, they are immediately knocked out. Set their hand aside and ignore those cards when scoring; the round winner earns a 250-point bonus for each player knocked out.',
+          tag: 'Scoring'
+        },
+        {
+          variant: 'nomercy',
+          q: 'Do Wild cards count for Wild Color Roulette?',
+          a: 'No. When hit with Wild Color Roulette, the next player names a color and reveals cards until getting a regular card of that color (Wilds do not stop the draws). They add all revealed cards to their hand and lose their turn.',
+          tag: 'Action Cards'
+        },
+        {
+          variant: 'allwild',
+          q: 'Can you challenge a Wild Draw Four in UNO All Wild?',
+          a: 'No. Because every card in the deck is wild and there are no colors to match, Wild Draw Four is always legal and cannot be challenged.',
+          tag: 'Penalties'
+        },
+        {
+          variant: 'allwild',
+          q: 'What happens if your last card is Wild Forced Swap?',
+          a: 'Avoid playing Wild Forced Swap as your final card—you must still swap your empty hand with another player\'s hand!',
+          tag: 'Gameplay'
+        }
+      ];
+
+      // ============================================================
+      // STATE & PERSISTENCE
+      // ============================================================
+      const STORAGE_KEY = 'uno_universal_scorekeeper_v1';
+
+      const defaultState = {
+        activeTab: 'games',
+        activeGameId: null,
+        games: [],
+        customVariants: [],
+        rulesFilter: 'all',
+        rulesQuery: ''
+      };
+
+      let state = loadState();
+      let scoreChart = null;
+
+      // Transient UI state for Add Round
+      let roundState = {
+        winnerId: null,
+        flipSide: 'light',
+        knockouts: [],
+        calcHistory: [], // [{label, value}]
+        everyoneScores: {}
+      };
+
+      // Transient UI state for mini player calculator modal
+      let pcState = {
+        playerId: null,
+        history: []
+      };
+
+      let confirmCallback = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredCloneSafe(defaultState);
+          const parsed = JSON.parse(raw);
+          return {
+            ...structuredCloneSafe(defaultState),
+            ...parsed,
+            games: Array.isArray(parsed.games) ? parsed.games : [],
+            customVariants: Array.isArray(parsed.customVariants) ? parsed.customVariants : []
+          };
+        } catch (err) {
+          return structuredCloneSafe(defaultState);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            activeGameId: state.activeGameId,
+            games: state.games,
+            customVariants: state.customVariants
+          }));
+        } catch (err) {
+          // Graceful no-op if storage unavailable
+        }
+      }
+
+      function structuredCloneSafe(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function uid(prefix) {
+        return prefix + '_' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36);
+      }
+
+      function getAllVariants() {
+        const map = { ...BUILTIN_VARIANTS };
+        state.customVariants.forEach(v => {
+          map[v.id] = v;
+        });
+        return map;
+      }
+
+      function getVariant(id) {
+        const all = getAllVariants();
+        return all[id] || BUILTIN_VARIANTS.classic;
+      }
+
+      function getActiveGame() {
+        if (!state.activeGameId) return null;
+        return state.games.find(g => g.id === state.activeGameId) || null;
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.add('hidden'), 2800);
+      }
+
+      function openConfirm(title, message, onOk) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-message').textContent = message;
+        confirmCallback = onOk;
+        document.getElementById('modal-confirm').classList.remove('hidden');
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      }
+
+      function openModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('hidden');
+      }
+
+      // ============================================================
+      // SCORING MATH
+      // ============================================================
+      function computeTotals(game) {
+        const totals = {};
+        const roundWins = {};
+        game.players.forEach(p => {
+          totals[p.id] = 0;
+          roundWins[p.id] = 0;
+        });
+
+        game.rounds.forEach(r => {
+          if (r.scores) {
+            game.players.forEach(p => {
+              totals[p.id] += Number(r.scores[p.id] || 0);
+            });
+          }
+          if (r.winnerId && roundWins[r.winnerId] !== undefined) {
+            roundWins[r.winnerId] += 1;
+          }
+        });
+
+        return { totals, roundWins };
+      }
+
+      function getSortedStandings(game) {
+        const variant = getVariant(game.variantId);
+        const { totals, roundWins } = computeTotals(game);
+        const goal = variant.goal || 'highest';
+        const rows = game.players.map(p => ({
+          ...p,
+          total: totals[p.id] || 0,
+          roundWins: roundWins[p.id] || 0
+        }));
+
+        rows.sort((a, b) => {
+          if (goal === 'lowest') return a.total - b.total;
+          return b.total - a.total;
+        });
+        return rows;
+      }
+
+      function getGameStatus(game) {
+        const standings = getSortedStandings(game);
+        const variant = getVariant(game.variantId);
+        const roundCount = game.rounds.length;
+        const leader = standings[0] || null;
+        let isOver = false;
+
+        if (game.endMode === 'rounds' && roundCount >= Number(game.endValue || 9)) {
+          isOver = true;
+        } else if (game.endMode === 'target' && leader) {
+          const target = Number(game.endValue || 500);
+          if (variant.goal === 'lowest') {
+            // In lowest-wins target mode, game ends when ANY player hits/exceeds target
+            const hit = standings.some(s => s.total >= target);
+            if (hit) isOver = true;
+          } else {
+            if (leader.total >= target) isOver = true;
+          }
+        }
+
+        // Handle tie detection
+        let winners = [];
+        if (standings.length > 0 && roundCount > 0) {
+          const best = standings[0].total;
+          winners = standings.filter(s => s.total === best);
+        }
+
+        return { isOver, leader, winners, roundCount, standings };
+      }
+
+      function fireConfetti() {
+        if (typeof confetti === 'function') {
+          try {
+            confetti({ particleCount: 90, spread: 70, origin: { y: 0.65 } });
+          } catch (e) {}
+        }
+      }
+
+      // ============================================================
+      // NAVIGATION & RENDERING
+      // ============================================================
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        document.querySelectorAll('[data-tab]').forEach(btn => {
+          btn.setAttribute('aria-selected', btn.dataset.tab === tabName ? 'true' : 'false');
+        });
+        ['games', 'scoreboard', 'round', 'rules'].forEach(t => {
+          const el = document.getElementById('view-' + t);
+          if (el) el.classList.toggle('hidden', t !== tabName);
+        });
+
+        if (tabName === 'games') renderGamesTab();
+        if (tabName === 'scoreboard') renderScoreboardTab();
+        if (tabName === 'round') {
+          prepareRoundForm();
+          renderRoundTab();
+        }
+        if (tabName === 'rules') renderRulesTab();
+
+        updateHeader();
+      }
+
+      function updateHeader() {
+        const game = getActiveGame();
+        const sub = document.getElementById('header-subtitle');
+        const stripe = document.getElementById('top-stripe');
+        if (game) {
+          const v = getVariant(game.variantId);
+          sub.textContent = `${game.name} • ${v.shortName} • ${game.rounds.length} rd${game.rounds.length === 1 ? '' : 's'}`;
+          if (game.variantId === 'flip' && roundState.flipSide === 'dark' && state.activeTab === 'round') {
+            stripe.className = 'h-1.5 w-full uno-stripe-dark transition-all duration-300';
+          } else {
+            stripe.className = 'h-1.5 w-full uno-stripe transition-all duration-300';
+          }
+        } else {
+          sub.textContent = 'Multi-variant tracker & official rules';
+          stripe.className = 'h-1.5 w-full uno-stripe transition-all duration-300';
+        }
+      }
+
+      // ------------------------------------------------------------
+      // GAMES TAB
+      // ------------------------------------------------------------
+      function renderGamesTab() {
+        const grid = document.getElementById('variant-quickstart-grid');
+        const allVariants = Object.values(getAllVariants());
+
+        grid.innerHTML = allVariants.map(v => {
+          const endLabel = v.endMode === 'rounds'
+            ? `${v.endValue} rounds`
+            : v.endMode === 'target'
+              ? `First to ${v.endValue}`
+              : 'Endless';
+          const goalLabel = v.goal === 'lowest' ? 'Lowest wins' : 'Highest wins';
+          return `
+            <div class="rounded-xl border ${v.cardBorder || 'border-slate-200'} bg-white p-4 flex flex-col justify-between gap-3 hover:shadow-md transition">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full ${v.badgeClass || 'bg-slate-100 text-slate-800'}">${escapeHtml(v.shortName)}</span>
+                  <span class="text-[11px] font-semibold text-slate-400">${escapeHtml(endLabel)}</span>
+                </div>
+                <h3 class="text-sm font-extrabold text-slate-900">${escapeHtml(v.name)}</h3>
+                <p class="text-xs text-slate-500 mt-1 line-clamp-2">${escapeHtml(v.description || '')}</p>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                <span class="text-[11px] font-semibold text-slate-500">${escapeHtml(goalLabel)}</span>
+                <div class="flex items-center gap-1.5">
+                  ${!BUILTIN_VARIANTS[v.id] ? `<button type="button" data-del-variant="${v.id}" class="text-[11px] text-rose-600 hover:underline px-1">Delete</button>` : ''}
+                  <button type="button" data-quick-variant="${v.id}"
+                    class="text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white transition">
+                    Play
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Saved games list
+        const list = document.getElementById('saved-games-list');
+        if (state.games.length === 0) {
+          list.innerHTML = `
+            <div class="rounded-xl border border-dashed border-slate-300 p-6 text-center bg-slate-50">
+              <p class="text-sm font-semibold text-slate-700">No saved games yet</p>
+              <p class="text-xs text-slate-500 mt-1">Click <strong>Play</strong> on any variant above to start keeping score. Your games save automatically here.</p>
+            </div>
+          `;
+          return;
+        }
+
+        const sorted = [...state.games].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        list.innerHTML = sorted.map(g => {
+          const v = getVariant(g.variantId);
+          const status = getGameStatus(g);
+          const isActive = g.id === state.activeGameId;
+          const badge = status.isOver
+            ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Finished</span>`
+            : `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">In Progress</span>`;
+          const leaderText = status.leader && g.rounds.length > 0
+            ? `Leader: ${escapeHtml(status.leader.name)} (${status.leader.total} pts)`
+            : 'No rounds played yet';
+          const playersText = g.players.map(p => p.name).join(', ');
+
+          return `
+            <div class="rounded-xl border ${isActive ? 'border-slate-900 ring-1 ring-slate-900/10 bg-slate-50/70' : 'border-slate-200 bg-white'} p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="min-w-0 space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-bold px-2 py-0.5 rounded-full ${v.badgeClass || 'bg-slate-100 text-slate-700'}">${escapeHtml(v.shortName)}</span>
+                  ${badge}
+                  ${isActive ? '<span class="text-[11px] font-bold text-slate-500">• Active</span>' : ''}
+                </div>
+                <h3 class="text-base font-extrabold text-slate-900 truncate">${escapeHtml(g.name)}</h3>
+                <p class="text-xs text-slate-600 truncate">${escapeHtml(playersText)}</p>
+                <p class="text-xs text-slate-500">${g.rounds.length} round${g.rounds.length === 1 ? '' : 's'} • ${leaderText}</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button type="button" data-open-game="${g.id}"
+                  class="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+                  Open
+                </button>
+                <button type="button" data-rematch-game="${g.id}"
+                  class="px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
+                  Rematch
+                </button>
+                <button type="button" data-delete-game="${g.id}"
+                  class="px-3 py-2 rounded-lg border border-rose-200 bg-white hover:bg-rose-50 text-rose-700 text-xs font-semibold transition">
+                  Delete
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // ------------------------------------------------------------
+      // SCOREBOARD TAB
+      // ------------------------------------------------------------
+      function renderScoreboardTab() {
+        const game = getActiveGame();
+        const emptyEl = document.getElementById('scoreboard-empty');
+        const contentEl = document.getElementById('scoreboard-content');
+        if (!game) {
+          emptyEl.classList.remove('hidden');
+          contentEl.classList.add('hidden');
+          return;
+        }
+        emptyEl.classList.add('hidden');
+        contentEl.classList.remove('hidden');
+
+        const variant = getVariant(game.variantId);
+        const status = getGameStatus(game);
+        const banner = document.getElementById('game-status-banner');
+
+        let progressText = '';
+        if (game.endMode === 'rounds') {
+          progressText = `Round ${Math.min(status.roundCount, game.endValue)} of ${game.endValue}`;
+        } else if (game.endMode === 'target') {
+          progressText = variant.goal === 'lowest'
+            ? `Ends at ${game.endValue} pts (lowest wins)`
+            : `First to ${game.endValue} pts wins`;
+        } else {
+          progressText = `Casual / Endless • ${status.roundCount} round${status.roundCount === 1 ? '' : 's'}`;
+        }
+
+        if (status.isOver && status.winners.length > 0) {
+          const winnerNames = status.winners.map(w => escapeHtml(w.name)).join(' & ');
+          const winLabel = status.winners.length > 1 ? 'Tie Game!' : 'Winner!';
+          banner.className = 'rounded-2xl p-4 sm:p-5 border border-amber-300 bg-gradient-to-r from-amber-50 via-yellow-50 to-amber-50 shadow-sm';
+          banner.innerHTML = `
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <p class="text-xs font-extrabold uppercase tracking-wide text-amber-700">${winLabel} • ${escapeHtml(variant.name)}</p>
+                <h2 class="text-xl sm:text-2xl font-black text-slate-900 mt-0.5">🏆 ${winnerNames} (${status.winners[0].total} pts)</h2>
+                <p class="text-xs text-slate-600 mt-1">${progressText} completed. Start a rematch or keep adding rounds anytime.</p>
+              </div>
+              <button type="button" id="btn-banner-rematch" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-900 text-sm font-extrabold transition shadow-sm">
+                Play Rematch
+              </button>
+            </div>
+          `;
+          document.getElementById('btn-banner-rematch')?.addEventListener('click', () => rematchGame(game.id));
+        } else {
+          const lastRound = game.rounds[game.rounds.length - 1];
+          const golfStarterNote = game.variantId === 'golf' && lastRound && lastRound.winnerId
+            ? (() => {
+              const p = game.players.find(pl => pl.id === lastRound.winnerId);
+              return p ? ` • ${escapeHtml(p.name)} goes first next round` : '';
+            })()
+            : '';
+
+          banner.className = 'rounded-2xl p-4 sm:p-5 border border-slate-200 bg-white shadow-sm';
+          banner.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${variant.badgeClass || 'bg-slate-100 text-slate-700'}">${escapeHtml(variant.name)}</span>
+                  <span class="text-xs font-semibold text-slate-500">${progressText}${golfStarterNote}</span>
+                </div>
+                <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">${escapeHtml(game.name)}</h2>
+              </div>
+              ${status.leader && status.roundCount > 0 ? `
+                <div class="text-left sm:text-right">
+                  <p class="text-[11px] font-bold uppercase tracking-wide text-slate-400">Current Leader</p>
+                  <p class="text-sm font-extrabold text-slate-900">${escapeHtml(status.leader.name)} • ${status.leader.total} pts</p>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }
+
+        // Subtitle
+        document.getElementById('standings-subtitle').textContent =
+          variant.goal === 'lowest'
+            ? 'Sorted lowest to highest (lowest score wins)'
+            : 'Sorted highest to lowest (highest score wins)';
+
+        // Standings cards
+        const cardsEl = document.getElementById('standings-cards');
+        const target = game.endMode === 'target' ? Number(game.endValue || 500) : null;
+        cardsEl.innerHTML = status.standings.map((p, idx) => {
+          const isLeader = idx === 0 && status.roundCount > 0;
+          const pct = target && target > 0 ? Math.min(100, Math.max(0, Math.round((p.total / target) * 100))) : 0;
+          const gapText = isLeader
+            ? (target && variant.goal === 'highest' ? `${Math.max(0, target - p.total)} to win` : 'In the lead')
+            : (() => {
+              const diff = Math.abs(p.total - status.standings[0].total);
+              return variant.goal === 'lowest' ? `+${diff} behind` : `-${diff} behind`;
+            })();
+
+          return `
+            <div class="rounded-xl border ${isLeader ? 'border-amber-300 bg-amber-50/40' : 'border-slate-200 bg-slate-50/50'} p-4 flex flex-col gap-2">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <span class="text-[11px] font-extrabold uppercase tracking-wide ${isLeader ? 'text-amber-700' : 'text-slate-400'}">
+                    #${idx + 1} ${isLeader ? '👑' : ''}
+                  </span>
+                  <h3 class="text-base font-extrabold text-slate-900 truncate">${escapeHtml(p.name)}</h3>
+                </div>
+                <div class="text-right shrink-0">
+                  <p class="text-2xl font-black text-slate-900 leading-none">${p.total}</p>
+                  <p class="text-[11px] font-semibold text-slate-500 mt-0.5">${status.roundCount > 0 ? gapText : 'pts'}</p>
+                </div>
+              </div>
+              ${target ? `
+                <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                  <div class="h-full rounded-full transition-all duration-300" style="width:${pct}%; background-color:${variant.accentHex || '#111827'}"></div>
+                </div>
+              ` : ''}
+              <div class="text-[11px] font-medium text-slate-500">
+                Rounds won: <strong class="text-slate-700">${p.roundWins}</strong>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Undo button state
+        const undoBtn = document.getElementById('btn-undo-round');
+        if (undoBtn) undoBtn.disabled = game.rounds.length === 0;
+
+        // Render Chart
+        renderScoreChart(game, variant);
+
+        // Render History Table
+        const histEl = document.getElementById('round-history-container');
+        if (game.rounds.length === 0) {
+          histEl.innerHTML = `<p class="text-sm text-slate-500 py-4 text-center">No rounds logged yet. Click <strong>+ Add Round</strong> to record Round 1.</p>`;
+          return;
+        }
+
+        const headerCols = game.players.map(p => `<th class="px-3 py-2 text-right font-bold text-slate-700 whitespace-nowrap">${escapeHtml(p.name)}</th>`).join('');
+        const bodyRows = [...game.rounds].reverse().map((r, revIdx) => {
+          const roundNum = game.rounds.length - revIdx;
+          const metaParts = [];
+          if (r.flipSide) metaParts.push(r.flipSide === 'dark' ? 'Dark Side' : 'Light Side');
+          if (r.knockouts && r.knockouts.length > 0) metaParts.push(`${r.knockouts.length} KO (+${r.knockouts.length * 250})`);
+          if (r.note) metaParts.push(r.note);
+          const metaText = metaParts.join(' • ');
+
+          const cells = game.players.map(p => {
+            const val = Number(r.scores?.[p.id] || 0);
+            const isWin = r.winnerId === p.id;
+            return `<td class="px-3 py-2.5 text-right whitespace-nowrap font-semibold ${isWin ? 'text-emerald-700 font-extrabold' : 'text-slate-700'}">${val > 0 && variant.goal === 'highest' ? '+' + val : val}${isWin ? ' ★' : ''}</td>`;
+          }).join('');
+
+          return `
+            <tr class="border-t border-slate-100 hover:bg-slate-50">
+              <td class="px-3 py-2.5 whitespace-nowrap">
+                <div class="font-bold text-slate-900 text-xs sm:text-sm">Rd ${roundNum}</div>
+                ${metaText ? `<div class="text-[11px] text-slate-500 max-w-[200px] truncate">${escapeHtml(metaText)}</div>` : ''}
+              </td>
+              ${cells}
+              <td class="px-2 py-2.5 text-right">
+                <button type="button" data-delete-round="${r.id}" class="text-xs text-rose-600 hover:underline font-semibold">Del</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        histEl.innerHTML = `
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-xs uppercase tracking-wide border-b border-slate-200">
+                <th class="px-3 py-2 text-left font-bold text-slate-700">Round</th>
+                ${headerCols}
+                <th class="px-2 py-2"></th>
+              </tr>
+            </thead>
+            <tbody>${bodyRows}</tbody>
+          </table>
+        `;
+      }
+
+      function renderScoreChart(game, variant) {
+        const canvas = document.getElementById('score-chart');
+        const note = document.getElementById('chart-note');
+        if (!canvas || typeof Chart === 'undefined') return;
+
+        const labels = ['Start', ...game.rounds.map((_, i) => `R${i + 1}`)];
+        const palette = ['#e53935', '#1e88e5', '#43a047', '#f9a825', '#8e24aa', '#00897b', '#f4511e', '#5e35b1', '#3949ab', '#546e7a'];
+
+        const datasets = game.players.map((p, idx) => {
+          let running = 0;
+          const data = [0];
+          game.rounds.forEach(r => {
+            running += Number(r.scores?.[p.id] || 0);
+            data.push(running);
+          });
+          return {
+            label: p.name,
+            data,
+            borderColor: palette[idx % palette.length],
+            backgroundColor: palette[idx % palette.length],
+            tension: 0.25,
+            borderWidth: 2.5,
+            pointRadius: 3.5,
+            fill: false
+          };
+        });
+
+        if (note) {
+          note.textContent = game.rounds.length === 0 ? 'Add a round to plot trends' : `${game.rounds.length} round${game.rounds.length === 1 ? '' : 's'} plotted`;
+        }
+
+        if (scoreChart) {
+          scoreChart.destroy();
+          scoreChart = null;
+        }
+
+        scoreChart = new Chart(canvas.getContext('2d'), {
+          type: 'line',
+          data: { labels, datasets },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: { boxWidth: 12, font: { size: 11, weight: 'bold' } }
+              }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                grid: { color: '#f1f5f9' },
+                ticks: { font: { size: 11 } }
+              },
+              x: {
+                grid: { display: false },
+                ticks: { font: { size: 11 } }
+              }
+            }
+          }
+        });
+      }
+
+      // ------------------------------------------------------------
+      // ADD ROUND TAB (ADAPTIVE BY VARIANT)
+      // ------------------------------------------------------------
+      function prepareRoundForm() {
+        const game = getActiveGame();
+        if (!game) return;
+        roundState.winnerId = game.players[0]?.id || null;
+        roundState.flipSide = 'light';
+        roundState.knockouts = [];
+        roundState.calcHistory = [];
+        roundState.everyoneScores = {};
+        game.players.forEach(p => {
+          roundState.everyoneScores[p.id] = '';
+        });
+        const ptsInput = document.getElementById('winner-points-input');
+        if (ptsInput) ptsInput.value = '';
+        const noteInput = document.getElementById('round-note-input');
+        if (noteInput) noteInput.value = '';
+      }
+
+      function renderRoundTab() {
+        const game = getActiveGame();
+        const emptyEl = document.getElementById('round-empty');
+        const formEl = document.getElementById('round-form-wrapper');
+        if (!game) {
+          emptyEl.classList.remove('hidden');
+          formEl.classList.add('hidden');
+          return;
+        }
+        emptyEl.classList.add('hidden');
+        formEl.classList.remove('hidden');
+
+        const variant = getVariant(game.variantId);
+        document.getElementById('round-form-title').textContent = `Log Round ${game.rounds.length + 1}`;
+        const badge = document.getElementById('round-variant-badge');
+        badge.textContent = variant.name;
+        badge.className = `text-xs font-bold px-2.5 py-0.5 rounded-full ${variant.badgeClass || 'bg-slate-100 text-slate-800'}`;
+
+        const descEl = document.getElementById('round-form-desc');
+        if (variant.scoringMode === 'everyone') {
+          descEl.textContent = variant.goal === 'lowest'
+            ? 'Everyone totals their own cards. Lowest score wins the round.'
+            : 'Everyone records their own score for this round.';
+        } else if (variant.scoringMode === 'wins') {
+          descEl.textContent = 'Select who won the round (+1 win).';
+        } else {
+          descEl.textContent = 'Pick the round winner and tally the points from opponents\' leftover cards.';
+        }
+
+        // Flip side selector
+        const flipPanel = document.getElementById('flip-side-panel');
+        const isFlip = game.variantId === 'flip';
+        flipPanel.classList.toggle('hidden', !isFlip);
+        if (isFlip) {
+          const lightBtn = document.getElementById('btn-flip-light');
+          const darkBtn = document.getElementById('btn-flip-dark');
+          if (roundState.flipSide === 'light') {
+            lightBtn.className = 'px-3 py-1.5 rounded-md text-xs font-bold bg-white text-slate-900 shadow-sm transition';
+            darkBtn.className = 'px-3 py-1.5 rounded-md text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+          } else {
+            lightBtn.className = 'px-3 py-1.5 rounded-md text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+            darkBtn.className = 'px-3 py-1.5 rounded-md text-xs font-bold bg-purple-700 text-white shadow-sm transition';
+          }
+        }
+
+        // Toggle winner-takes-all vs everyone-scores
+        const winnerPanel = document.getElementById('winner-entry-panel');
+        const everyonePanel = document.getElementById('everyone-entry-panel');
+        const isEveryone = variant.scoringMode === 'everyone';
+
+        winnerPanel.classList.toggle('hidden', isEveryone);
+        everyonePanel.classList.toggle('hidden', !isEveryone);
+
+        if (!isEveryone) {
+          // Winner buttons
+          const wb = document.getElementById('round-winner-buttons');
+          wb.innerHTML = game.players.map(p => {
+            const active = roundState.winnerId === p.id;
+            return `
+              <button type="button" data-select-winner="${p.id}"
+                class="px-3 py-2.5 rounded-xl border text-sm font-bold truncate transition ${active ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}">
+                ${escapeHtml(p.name)}
+              </button>
+            `;
+          }).join('');
+
+          // No Mercy knockout panel
+          const nmPanel = document.getElementById('nomercy-knockout-panel');
+          const isNoMercy = game.variantId === 'nomercy';
+          nmPanel.classList.toggle('hidden', !isNoMercy);
+          if (isNoMercy) {
+            const checks = document.getElementById('nomercy-knockout-checks');
+            checks.innerHTML = game.players
+              .filter(p => p.id !== roundState.winnerId)
+              .map(p => {
+                const checked = roundState.knockouts.includes(p.id);
+                return `
+                  <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border cursor-pointer text-xs font-bold transition ${checked ? 'bg-rose-600 text-white border-rose-700' : 'bg-white text-rose-900 border-rose-200 hover:bg-rose-100'}">
+                    <input type="checkbox" data-knockout-id="${p.id}" ${checked ? 'checked' : ''} class="sr-only" />
+                    <span>${checked ? '✓ ' : ''}${escapeHtml(p.name)}</span>
+                  </label>
+                `;
+              }).join('');
+            document.getElementById('knockout-bonus-badge').textContent = `+${roundState.knockouts.length * 250} pts`;
+          }
+
+          // Hide points calculator for simple "1 win" mode
+          const ptsSection = document.getElementById('winner-points-section');
+          ptsSection.classList.toggle('hidden', variant.scoringMode === 'wins');
+
+          if (variant.scoringMode !== 'wins') {
+            let chips = variant.calcChips || BUILTIN_VARIANTS.classic.calcChips;
+            if (isFlip) {
+              chips = roundState.flipSide === 'dark' ? variant.calcChipsDark : variant.calcChipsLight;
+            }
+            const grid = document.getElementById('calc-chips-grid');
+            grid.innerHTML = chips.map((c, idx) => `
+              <button type="button" data-calc-chip-idx="${idx}"
+                class="card-chip px-3 py-2 rounded-lg border text-xs font-extrabold transition shadow-sm ${c.color || 'bg-white text-slate-800 border-slate-300'}">
+                ${escapeHtml(c.label)} <span class="opacity-75">(${c.value})</span>
+              </button>
+            `).join('');
+
+            renderCalcHistory();
+          }
+        } else {
+          // Everyone scores grid
+          const eGrid = document.getElementById('everyone-inputs-grid');
+          eGrid.innerHTML = game.players.map(p => `
+            <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-3 flex items-center justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <label for="ev-input-${p.id}" class="block text-sm font-extrabold text-slate-900 truncate mb-1">${escapeHtml(p.name)}</label>
+                <input id="ev-input-${p.id}" data-everyone-input="${p.id}" type="number" step="1"
+                  value="${roundState.everyoneScores[p.id] ?? ''}" placeholder="0"
+                  class="w-full text-lg font-extrabold px-3 py-1.5 rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-slate-900" />
+              </div>
+              <button type="button" data-open-pc="${p.id}"
+                class="self-end px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0">
+                Calc
+              </button>
+            </div>
+          `).join('');
+        }
+
+        updateHeader();
+      }
+
+      function renderCalcHistory() {
+        const wrap = document.getElementById('calc-history-chips');
+        const label = document.getElementById('calc-tally-label');
+        const total = roundState.calcHistory.reduce((s, c) => s + Number(c.value || 0), 0);
+        if (roundState.calcHistory.length === 0) {
+          wrap.innerHTML = '';
+          label.textContent = 'Tap cards to sum';
+          return;
+        }
+        label.textContent = `${roundState.calcHistory.length} card${roundState.calcHistory.length === 1 ? '' : 's'} = ${total} pts`;
+        wrap.innerHTML = roundState.calcHistory.map(c =>
+          `<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-white border border-slate-300 text-slate-700">${escapeHtml(c.label)}:+${c.value}</span>`
+        ).join('');
+      }
+
+      function saveCurrentRound() {
+        const game = getActiveGame();
+        if (!game) return;
+        const variant = getVariant(game.variantId);
+        const note = (document.getElementById('round-note-input')?.value || '').trim();
+        const scores = {};
+        let winnerId = roundState.winnerId;
+
+        if (variant.scoringMode === 'everyone') {
+          let bestVal = variant.goal === 'lowest' ? Infinity : -Infinity;
+          let bestPlayer = null;
+          game.players.forEach(p => {
+            const val = parseInt(roundState.everyoneScores[p.id], 10);
+            const clean = Number.isNaN(val) ? 0 : val;
+            scores[p.id] = clean;
+            if (variant.goal === 'lowest') {
+              if (clean < bestVal) { bestVal = clean; bestPlayer = p.id; }
+            } else {
+              if (clean > bestVal) { bestVal = clean; bestPlayer = p.id; }
+            }
+          });
+          winnerId = bestPlayer;
+        } else if (variant.scoringMode === 'wins') {
+          if (!winnerId) return showToast('Select a round winner first.');
+          game.players.forEach(p => { scores[p.id] = p.id === winnerId ? 1 : 0; });
+        } else {
+          if (!winnerId) return showToast('Select a round winner first.');
+          const rawPts = parseInt(document.getElementById('winner-points-input')?.value, 10);
+          const handPts = Number.isNaN(rawPts) ? 0 : Math.max(0, rawPts);
+          const koBonus = game.variantId === 'nomercy' ? roundState.knockouts.length * 250 : 0;
+          const totalWon = handPts + koBonus;
+          game.players.forEach(p => {
+            scores[p.id] = p.id === winnerId ? totalWon : 0;
+          });
+        }
+
+        const wasOver = getGameStatus(game).isOver;
+
+        game.rounds.push({
+          id: uid('rd'),
+          timestamp: Date.now(),
+          winnerId,
+          scores,
+          flipSide: game.variantId === 'flip' ? roundState.flipSide : null,
+          knockouts: game.variantId === 'nomercy' ? [...roundState.knockouts] : [],
+          note
+        });
+        game.updatedAt = Date.now();
+        saveState();
+
+        const nowStatus = getGameStatus(game);
+        if (!wasOver && nowStatus.isOver) {
+          fireConfetti();
+          showToast(`Game over! ${nowStatus.winners.map(w => w.name).join(' & ')} wins!`);
+        } else {
+          showToast(`Round ${game.rounds.length} saved!`);
+        }
+
+        switchTab('scoreboard');
+      }
+
+      // ------------------------------------------------------------
+      // RULES & FAQ TAB
+      // ------------------------------------------------------------
+      function renderRulesTab() {
+        const pillsWrap = document.getElementById('rules-variant-pills');
+        const allVariants = Object.values(BUILTIN_VARIANTS);
+        const pills = [{ id: 'all', label: 'All Variants' }, ...allVariants.map(v => ({ id: v.id, label: v.shortName }))];
+
+        pillsWrap.innerHTML = pills.map(p => {
+          const active = state.rulesFilter === p.id;
+          return `
+            <button type="button" data-rules-filter="${p.id}"
+              class="px-3 py-1.5 rounded-full text-xs font-bold border transition ${active ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50'}">
+              ${escapeHtml(p.label)}
+            </button>
+          `;
+        }).join('');
+
+        // Summary card for selected variant
+        const sumWrap = document.getElementById('rules-summary-card');
+        if (state.rulesFilter !== 'all' && BUILTIN_VARIANTS[state.rulesFilter]) {
+          const v = BUILTIN_VARIANTS[state.rulesFilter];
+          sumWrap.innerHTML = `
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full ${v.badgeClass}">${escapeHtml(v.name)}</span>
+                  <p class="text-xs text-slate-500 mt-1.5">${escapeHtml(v.playersRange)} • ${escapeHtml(v.deckInfo)}</p>
+                </div>
+              </div>
+              <p class="text-sm text-slate-700 leading-relaxed">${escapeHtml(v.setupNotes)}</p>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                <div class="rounded-xl bg-slate-50 border border-slate-200 p-4">
+                  <h4 class="text-xs font-extrabold uppercase tracking-wide text-slate-500 mb-2">Official Point Values</h4>
+                  <ul class="space-y-1.5 text-sm">
+                    ${v.summaryPoints.map(row => `
+                      <li class="flex justify-between gap-2 border-b border-slate-200/70 pb-1 last:border-0 last:pb-0">
+                        <span class="text-slate-700">${escapeHtml(row.card)}</span>
+                        <span class="font-bold text-slate-900 text-right">${escapeHtml(row.value)}</span>
+                      </li>
+                    `).join('')}
+                  </ul>
+                </div>
+                <div class="rounded-xl bg-slate-50 border border-slate-200 p-4">
+                  <h4 class="text-xs font-extrabold uppercase tracking-wide text-slate-500 mb-2">Key Action Cards</h4>
+                  <ul class="space-y-2 text-sm">
+                    ${v.actionCards.map(a => `
+                      <li>
+                        <span class="font-bold text-slate-900">${escapeHtml(a.name)}:</span>
+                        <span class="text-slate-600">${escapeHtml(a.desc)}</span>
+                      </li>
+                    `).join('')}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          `;
+        } else {
+          sumWrap.innerHTML = '';
+        }
+
+        // Filter FAQs
+        const q = (state.rulesQuery || '').trim().toLowerCase();
+        const filtered = OFFICIAL_FAQS.filter(item => {
+          const matchesVar = state.rulesFilter === 'all' || item.variant === state.rulesFilter;
+          const matchesQ = !q || item.q.toLowerCase().includes(q) || item.a.toLowerCase().includes(q) || item.tag.toLowerCase().includes(q);
+          return matchesVar && matchesQ;
+        });
+
+        document.getElementById('faq-count-label').textContent = `${filtered.length} answer${filtered.length === 1 ? '' : 's'}`;
+        const faqList = document.getElementById('faq-list');
+        if (filtered.length === 0) {
+          faqList.innerHTML = `<p class="text-sm text-slate-500 py-4 text-center">No matching rules found. Try another keyword like "stack", "column", "Flip", or "Mercy".</p>`;
+          return;
+        }
+
+        faqList.innerHTML = filtered.map((item, idx) => {
+          const v = BUILTIN_VARIANTS[item.variant];
+          return `
+            <details class="group rounded-xl border border-slate-200 bg-slate-50/50 open:bg-white open:shadow-sm transition" ${q || idx === 0 ? 'open' : ''}>
+              <summary class="cursor-pointer px-4 py-3 flex items-center justify-between gap-3 select-none">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 mb-0.5 flex-wrap">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wide px-2 py-0.5 rounded-full ${v ? v.badgeClass : 'bg-slate-200 text-slate-700'}">${escapeHtml(v ? v.shortName : item.variant)}</span>
+                    <span class="text-[10px] font-bold text-slate-400 uppercase">${escapeHtml(item.tag)}</span>
+                  </div>
+                  <p class="text-sm font-bold text-slate-900">${escapeHtml(item.q)}</p>
+                </div>
+                <span class="faq-chevron text-slate-400 text-xs transition-transform shrink-0">▼</span>
+              </summary>
+              <div class="px-4 pb-3.5 text-sm text-slate-700 leading-relaxed border-t border-slate-100 pt-2.5">
+                ${escapeHtml(item.a)}
+              </div>
+            </details>
+          `;
+        }).join('');
+      }
+
+      // ============================================================
+      // GAME CREATION & MANAGEMENT
+      // ============================================================
+      let ngPlayers = ['Player 1', 'Player 2', 'Player 3'];
+
+      function openNewGameModal(variantId) {
+        const select = document.getElementById('ng-variant');
+        const all = Object.values(getAllVariants());
+        select.innerHTML = all.map(v => `<option value="${v.id}">${escapeHtml(v.name)}</option>`).join('');
+        select.value = variantId && getAllVariants()[variantId] ? variantId : (getActiveGame()?.variantId || 'classic');
+
+        syncNewGameVariantDefaults();
+
+        // Reuse last game's player names for quick repeat game nights!
+        const lastGame = state.games[state.games.length - 1];
+        if (lastGame && lastGame.players.length >= 2) {
+          ngPlayers = lastGame.players.map(p => p.name);
+        } else {
+          ngPlayers = ['Player 1', 'Player 2', 'Player 3'];
+        }
+        renderNewGamePlayers();
+        openModal('modal-new-game');
+      }
+
+      function syncNewGameVariantDefaults() {
+        const vId = document.getElementById('ng-variant').value;
+        const v = getVariant(vId);
+        const nameInput = document.getElementById('ng-name');
+        const count = state.games.filter(g => g.variantId === vId).length + 1;
+        nameInput.value = `${v.name} #${count}`;
+
+        const endModeSel = document.getElementById('ng-end-mode');
+        endModeSel.value = v.endMode || 'target';
+        syncNewGameEndValueUI(v.endValue);
+      }
+
+      function syncNewGameEndValueUI(overrideVal) {
+        const mode = document.getElementById('ng-end-mode').value;
+        const wrap = document.getElementById('ng-end-value-wrap');
+        const label = document.getElementById('ng-end-value-label');
+        const input = document.getElementById('ng-end-value');
+
+        if (mode === 'endless') {
+          wrap.classList.add('hidden');
+        } else {
+          wrap.classList.remove('hidden');
+          label.textContent = mode === 'rounds' ? 'Total Rounds' : 'Target Score';
+          if (overrideVal !== undefined) input.value = overrideVal;
+        }
+      }
+
+      function renderNewGamePlayers() {
+        const wrap = document.getElementById('ng-players-list');
+        wrap.innerHTML = ngPlayers.map((name, idx) => `
+          <div class="flex items-center gap-2">
+            <input type="text" data-ng-player-idx="${idx}" value="${escapeHtml(name)}" placeholder="Player ${idx + 1}" maxlength="28"
+              class="flex-1 text-sm px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900" />
+            ${ngPlayers.length > 2 ? `<button type="button" data-ng-remove-player="${idx}" class="text-slate-400 hover:text-rose-600 font-bold px-2 text-lg">&times;</button>` : ''}
+          </div>
+        `).join('');
+      }
+
+      function createGameFromModal() {
+        const variantId = document.getElementById('ng-variant').value;
+        const v = getVariant(variantId);
+        const name = (document.getElementById('ng-name').value || `${v.name} Game`).trim();
+        const endMode = document.getElementById('ng-end-mode').value;
+        const endValRaw = parseInt(document.getElementById('ng-end-value').value, 10);
+        const endValue = Number.isNaN(endValRaw) || endValRaw < 1 ? (v.endValue || 500) : endValRaw;
+
+        const cleanNames = ngPlayers.map((n, i) => (n || '').trim() || `Player ${i + 1}`);
+        if (cleanNames.length < 2) return showToast('Add at least 2 players.');
+
+        const game = {
+          id: uid('game'),
+          name,
+          variantId,
+          endMode,
+          endValue,
+          players: cleanNames.map(n => ({ id: uid('pl'), name: n })),
+          rounds: [],
+          createdAt: Date.now(),
+          updatedAt: Date.now()
+        };
+
+        state.games.push(game);
+        state.activeGameId = game.id;
+        state.rulesFilter = BUILTIN_VARIANTS[variantId] ? variantId : 'all';
+        saveState();
+        closeModal('modal-new-game');
+        showToast(`Started ${game.name}!`);
+        switchTab('scoreboard');
+      }
+
+      function rematchGame(gameId) {
+        const src = state.games.find(g => g.id === gameId);
+        if (!src) return;
+        const newGame = {
+          id: uid('game'),
+          name: src.name.replace(/#\d+$/, '').trim() + ' (Rematch)',
+          variantId: src.variantId,
+          endMode: src.endMode,
+          endValue: src.endValue,
+          players: src.players.map(p => ({ id: uid('pl'), name: p.name })),
+          rounds: [],
+          createdAt: Date.now(),
+          updatedAt: Date.now()
+        };
+        state.games.push(newGame);
+        state.activeGameId = newGame.id;
+        saveState();
+        showToast(`Rematch ready for ${newGame.name}!`);
+        switchTab('scoreboard');
+      }
+
+      function saveCustomVariant() {
+        const name = (document.getElementById('cv-name').value || '').trim();
+        if (!name) return showToast('Enter a name for your custom variant.');
+
+        const goal = document.getElementById('cv-goal').value;
+        const scoringMode = document.getElementById('cv-scoring-mode').value;
+        const endMode = document.getElementById('cv-end-mode').value;
+        const endValRaw = parseInt(document.getElementById('cv-end-value').value, 10);
+        const endValue = Number.isNaN(endValRaw) || endValRaw < 1 ? 500 : endValRaw;
+
+        const chipStr = document.getElementById('cv-chips').value || '';
+        const calcChips = chipStr.split(',')
+          .map(part => part.trim())
+          .filter(Boolean)
+          .map(part => {
+            const [lbl, valStr] = part.split(':').map(s => (s || '').trim());
+            const value = parseInt(valStr, 10);
+            if (!lbl || Number.isNaN(value)) return null;
+            return { label: lbl, value, color: 'bg-indigo-50 text-indigo-900 border-indigo-200' };
+          })
+          .filter(Boolean);
+
+        const variant = {
+          id: uid('cv'),
+          name,
+          shortName: name.slice(0, 14),
+          badgeClass: 'bg-indigo-100 text-indigo-800',
+          cardBorder: 'border-indigo-200',
+          accentHex: '#4338ca',
+          goal,
+          scoringMode,
+          endMode,
+          endValue,
+          description: `Custom rules • ${goal === 'lowest' ? 'Lowest wins' : 'Highest wins'}`,
+          calcChips: calcChips.length > 0 ? calcChips : [
+            { label: '+1', value: 1, color: 'bg-slate-100 text-slate-800 border-slate-300' },
+            { label: '+5', value: 5, color: 'bg-slate-100 text-slate-800 border-slate-300' },
+            { label: 'Action', value: 20, color: 'bg-indigo-100 text-indigo-800 border-indigo-300' },
+            { label: 'Wild', value: 50, color: 'bg-slate-900 text-white border-slate-900' }
+          ]
+        };
+
+        state.customVariants.push(variant);
+        saveState();
+        closeModal('modal-custom-variant');
+        document.getElementById('cv-name').value = '';
+        showToast(`Saved "${variant.name}" variant!`);
+        renderGamesTab();
+      }
+
+      // ============================================================
+      // MINI PLAYER CALCULATOR MODAL (for UNO Golf / Everyone)
+      // ============================================================
+      function openPlayerCalcModal(playerId) {
+        const game = getActiveGame();
+        if (!game) return;
+        const player = game.players.find(p => p.id === playerId);
+        if (!player) return;
+        const variant = getVariant(game.variantId);
+
+        pcState.playerId = playerId;
+        pcState.history = [];
+        document.getElementById('pc-player-name').textContent = `${player.name} — Score Calculator`;
+        document.getElementById('pc-custom-pts').value = '';
+
+        const chips = variant.calcChips || BUILTIN_VARIANTS.golf.calcChips;
+        document.getElementById('pc-chips-grid').innerHTML = chips.map((c, idx) => `
+          <button type="button" data-pc-chip="${idx}"
+            class="card-chip px-3 py-2 rounded-lg border text-xs font-extrabold transition shadow-sm ${c.color || 'bg-white text-slate-800 border-slate-300'}">
+            ${escapeHtml(c.label)} (${c.value})
+          </button>
+        `).join('');
+
+        updatePlayerCalcUI();
+        openModal('modal-player-calc');
+      }
+
+      function updatePlayerCalcUI() {
+        const total = pcState.history.reduce((s, c) => s + Number(c.value || 0), 0);
+        document.getElementById('pc-total').textContent = total;
+        document.getElementById('pc-history').innerHTML = pcState.history.map(c =>
+          `<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-slate-700">${escapeHtml(c.label)}:+${c.value}</span>`
+        ).join('');
+      }
+
+      // ============================================================
+      // EXPORT / IMPORT
+      // ============================================================
+      function exportData() {
+        const payload = JSON.stringify({
+          exportedAt: new Date().toISOString(),
+          games: state.games,
+          customVariants: state.customVariants
+        }, null, 2);
+
+        try {
+          const blob = new Blob([payload], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'uno-scorekeeper-backup.json';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast('Exported backup JSON.');
+        } catch (err) {
+          copyFallback(payload);
+        }
+      }
+
+      function copyFallback(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Copied JSON backup to clipboard.');
+        } catch (e) {
+          showToast('Could not export file.');
+        }
+        ta.remove();
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // ============================================================
+      // EVENT LISTENERS (Delegated & Safe)
+      // ============================================================
+      function bindEvents() {
+        // Tabs
+        document.querySelectorAll('[data-tab]').forEach(btn => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        // Header & empty state CTAs
+        document.getElementById('btn-new-game-header').addEventListener('click', () => openNewGameModal());
+        document.getElementById('btn-empty-start-game').addEventListener('click', () => openNewGameModal());
+        document.getElementById('btn-round-empty-start').addEventListener('click', () => openNewGameModal());
+        document.getElementById('btn-goto-add-round').addEventListener('click', () => switchTab('round'));
+        document.getElementById('btn-scoreboard-rematch').addEventListener('click', () => {
+          const g = getActiveGame();
+          if (g) rematchGame(g.id);
+        });
+        document.getElementById('btn-open-custom-variant').addEventListener('click', () => openModal('modal-custom-variant'));
+
+        // Modal close buttons
+        document.querySelectorAll('[data-close-modal]').forEach(btn => {
+          btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+        });
+
+        // Confirm modal buttons
+        document.getElementById('btn-confirm-cancel').addEventListener('click', () => {
+          confirmCallback = null;
+          closeModal('modal-confirm');
+        });
+        document.getElementById('btn-confirm-ok').addEventListener('click', () => {
+          const cb = confirmCallback;
+          confirmCallback = null;
+          closeModal('modal-confirm');
+          if (typeof cb === 'function') cb();
+        });
+
+        // New Game modal controls
+        document.getElementById('ng-variant').addEventListener('change', syncNewGameVariantDefaults);
+        document.getElementById('ng-end-mode').addEventListener('change', () => syncNewGameEndValueUI());
+        document.getElementById('btn-ng-add-player').addEventListener('click', () => {
+          if (ngPlayers.length >= 10) return showToast('Max 10 players.');
+          ngPlayers.push(`Player ${ngPlayers.length + 1}`);
+          renderNewGamePlayers();
+        });
+        document.getElementById('ng-players-list').addEventListener('input', (e) => {
+          const idx = e.target.dataset.ngPlayerIdx;
+          if (idx !== undefined) ngPlayers[Number(idx)] = e.target.value;
+        });
+        document.getElementById('ng-players-list').addEventListener('click', (e) => {
+          const rm = e.target.closest('[data-ng-remove-player]');
+          if (rm) {
+            ngPlayers.splice(Number(rm.dataset.ngRemovePlayer), 1);
+            renderNewGamePlayers();
+          }
+        });
+        document.getElementById('btn-ng-create').addEventListener('click', createGameFromModal);
+
+        // Custom variant save
+        document.getElementById('btn-cv-save').addEventListener('click', saveCustomVariant);
+
+        // Games grid delegation
+        document.getElementById('variant-quickstart-grid').addEventListener('click', (e) => {
+          const playBtn = e.target.closest('[data-quick-variant]');
+          if (playBtn) return openNewGameModal(playBtn.dataset.quickVariant);
+
+          const delBtn = e.target.closest('[data-del-variant]');
+          if (delBtn) {
+            const vid = delBtn.dataset.delVariant;
+            openConfirm('Delete Custom Variant', 'Remove this saved custom variant?', () => {
+              state.customVariants = state.customVariants.filter(v => v.id !== vid);
+              saveState();
+              renderGamesTab();
+              showToast('Custom variant removed.');
+            });
+          }
+        });
+
+        // Saved games delegation
+        document.getElementById('saved-games-list').addEventListener('click', (e) => {
+          const openBtn = e.target.closest('[data-open-game]');
+          if (openBtn) {
+            state.activeGameId = openBtn.dataset.openGame;
+            const g = getActiveGame();
+            if (g && BUILTIN_VARIANTS[g.variantId]) state.rulesFilter = g.variantId;
+            saveState();
+            switchTab('scoreboard');
+            return;
+          }
+          const remBtn = e.target.closest('[data-rematch-game]');
+          if (remBtn) return rematchGame(remBtn.dataset.rematchGame);
+
+          const delBtn = e.target.closest('[data-delete-game]');
+          if (delBtn) {
+            const gid = delBtn.dataset.deleteGame;
+            openConfirm('Delete Game', 'Delete this game and all its round history?', () => {
+              state.games = state.games.filter(g => g.id !== gid);
+              if (state.activeGameId === gid) state.activeGameId = state.games[0]?.id || null;
+              saveState();
+              renderGamesTab();
+              updateHeader();
+              showToast('Game deleted.');
+            });
+          }
+        });
+
+        // Scoreboard undo / delete round
+        document.getElementById('btn-undo-round').addEventListener('click', () => {
+          const g = getActiveGame();
+          if (!g || g.rounds.length === 0) return;
+          openConfirm('Undo Last Round', `Remove Round ${g.rounds.length} from "${g.name}"?`, () => {
+            g.rounds.pop();
+            g.updatedAt = Date.now();
+            saveState();
+            renderScoreboardTab();
+            updateHeader();
+            showToast('Last round undone.');
+          });
+        });
+
+        document.getElementById('round-history-container').addEventListener('click', (e) => {
+          const del = e.target.closest('[data-delete-round]');
+          if (!del) return;
+          const g = getActiveGame();
+          if (!g) return;
+          openConfirm('Delete Round', 'Remove this round and recalculate totals?', () => {
+            g.rounds = g.rounds.filter(r => r.id !== del.dataset.deleteRound);
+            g.updatedAt = Date.now();
+            saveState();
+            renderScoreboardTab();
+            updateHeader();
+            showToast('Round removed.');
+          });
+        });
+
+        // Add Round controls
+        document.getElementById('btn-view-active-rules').addEventListener('click', () => {
+          const g = getActiveGame();
+          if (g && BUILTIN_VARIANTS[g.variantId]) state.rulesFilter = g.variantId;
+          switchTab('rules');
+        });
+        document.getElementById('btn-flip-light').addEventListener('click', () => {
+          roundState.flipSide = 'light';
+          roundState.calcHistory = [];
+          document.getElementById('winner-points-input').value = '';
+          renderRoundTab();
+        });
+        document.getElementById('btn-flip-dark').addEventListener('click', () => {
+          roundState.flipSide = 'dark';
+          roundState.calcHistory = [];
+          document.getElementById('winner-points-input').value = '';
+          renderRoundTab();
+        });
+        document.getElementById('round-winner-buttons').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-select-winner]');
+          if (!btn) return;
+          roundState.winnerId = btn.dataset.selectWinner;
+          roundState.knockouts = roundState.knockouts.filter(id => id !== roundState.winnerId);
+          renderRoundTab();
+        });
+        document.getElementById('nomercy-knockout-checks').addEventListener('change', (e) => {
+          const id = e.target.dataset.knockoutId;
+          if (!id) return;
+          if (e.target.checked) {
+            if (!roundState.knockouts.includes(id)) roundState.knockouts.push(id);
+          } else {
+            roundState.knockouts = roundState.knockouts.filter(k => k !== id);
+          }
+          renderRoundTab();
+        });
+        document.getElementById('calc-chips-grid').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-calc-chip-idx]');
+          if (!btn) return;
+          const g = getActiveGame();
+          if (!g) return;
+          const v = getVariant(g.variantId);
+          const chips = g.variantId === 'flip'
+            ? (roundState.flipSide === 'dark' ? v.calcChipsDark : v.calcChipsLight)
+            : (v.calcChips || BUILTIN_VARIANTS.classic.calcChips);
+          const chip = chips[Number(btn.dataset.calcChipIdx)];
+          if (!chip) return;
+          roundState.calcHistory.push({ label: chip.label, value: chip.value });
+          const sum = roundState.calcHistory.reduce((s, c) => s + c.value, 0);
+          document.getElementById('winner-points-input').value = sum;
+          renderCalcHistory();
+        });
+        document.getElementById('btn-calc-undo').addEventListener('click', () => {
+          if (roundState.calcHistory.length === 0) return;
+          roundState.calcHistory.pop();
+          const sum = roundState.calcHistory.reduce((s, c) => s + c.value, 0);
+          document.getElementById('winner-points-input').value = sum || '';
+          renderCalcHistory();
+        });
+        document.getElementById('btn-calc-clear').addEventListener('click', () => {
+          roundState.calcHistory = [];
+          document.getElementById('winner-points-input').value = '';
+          renderCalcHistory();
+        });
+
+        // Everyone-scores delegation
+        document.getElementById('everyone-inputs-grid').addEventListener('input', (e) => {
+          const pid = e.target.dataset.everyoneInput;
+          if (pid) roundState.everyoneScores[pid] = e.target.value;
+        });
+        document.getElementById('everyone-inputs-grid').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-open-pc]');
+          if (btn) openPlayerCalcModal(btn.dataset.openPc);
+        });
+        document.getElementById('btn-clear-all-scores').addEventListener('click', () => {
+          const g = getActiveGame();
+          if (!g) return;
+          g.players.forEach(p => { roundState.everyoneScores[p.id] = ''; });
+          renderRoundTab();
+        });
+
+        // Mini Player Calc modal events
+        document.getElementById('pc-chips-grid').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-pc-chip]');
+          if (!btn) return;
+          const g = getActiveGame();
+          if (!g) return;
+          const v = getVariant(g.variantId);
+          const chips = v.calcChips || BUILTIN_VARIANTS.golf.calcChips;
+          const chip = chips[Number(btn.dataset.pcChip)];
+          if (!chip) return;
+          pcState.history.push({ label: chip.label, value: chip.value });
+          updatePlayerCalcUI();
+        });
+        document.getElementById('btn-pc-add-custom').addEventListener('click', () => {
+          const inp = document.getElementById('pc-custom-pts');
+          const val = parseInt(inp.value, 10);
+          if (Number.isNaN(val) || val < 0) return;
+          pcState.history.push({ label: 'Card', value: val });
+          inp.value = '';
+          updatePlayerCalcUI();
+        });
+        document.getElementById('btn-pc-undo').addEventListener('click', () => {
+          pcState.history.pop();
+          updatePlayerCalcUI();
+        });
+        document.getElementById('btn-pc-clear').addEventListener('click', () => {
+          pcState.history = [];
+          updatePlayerCalcUI();
+        });
+        document.getElementById('btn-pc-apply').addEventListener('click', () => {
+          const total = pcState.history.reduce((s, c) => s + Number(c.value || 0), 0);
+          if (pcState.playerId) {
+            roundState.everyoneScores[pcState.playerId] = String(total);
+            const inp = document.getElementById('ev-input-' + pcState.playerId);
+            if (inp) inp.value = String(total);
+          }
+          closeModal('modal-player-calc');
+        });
+
+        document.getElementById('btn-cancel-round').addEventListener('click', () => switchTab('scoreboard'));
+        document.getElementById('btn-save-round').addEventListener('click', saveCurrentRound);
+
+        // Rules search & filter
+        document.getElementById('rules-variant-pills').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-rules-filter]');
+          if (!btn) return;
+          state.rulesFilter = btn.dataset.rulesFilter;
+          renderRulesTab();
+        });
+        document.getElementById('rules-search-input').addEventListener('input', (e) => {
+          state.rulesQuery = e.target.value;
+          renderRulesTab();
+        });
+
+        // Export / Import
+        document.getElementById('btn-export-data').addEventListener('click', exportData);
+        document.getElementById('btn-import-data').addEventListener('click', () => {
+          document.getElementById('import-file-input').click();
+        });
+        document.getElementById('import-file-input').addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const data = JSON.parse(String(reader.result));
+              if (Array.isArray(data.games)) {
+                state.games = data.games;
+                state.customVariants = Array.isArray(data.customVariants) ? data.customVariants : [];
+                state.activeGameId = state.games[0]?.id || null;
+                saveState();
+                renderGamesTab();
+                showToast(`Imported ${state.games.length} game(s).`);
+              } else {
+                showToast('Invalid backup format.');
+              }
+            } catch (err) {
+              showToast('Could not parse JSON file.');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+      }
+
+      // Init
+      bindEvents();
+      if (getActiveGame()) {
+        switchTab('scoreboard');
+      } else {
+        switchTab('games');
+      }
+    })();
+  </script>
+</body>
+</html>
